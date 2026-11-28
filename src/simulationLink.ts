@@ -11,6 +11,7 @@ import Module from "./spice.js";
 import { readOutput, ResultType } from "./readOutput.ts";
 import { gf180 } from "./models/gf180/gf180.ts";
 import { gf180mos } from "./models/gf180/gf180mos.ts";
+import { hasNoiseAnalysis } from "./hasNoiseAnalysis.ts";
 
 export type SimulationOptions = {
   /**
@@ -360,22 +361,15 @@ export class Simulation {
 
   public setNetList = (input: string): void => {
     this.netList = input;
-
-    const hasNoiseAnalysis = /^\s*\.noise\b/im.test(input);
-    const isEnteringNoiseMode = hasNoiseAnalysis && !this.isNoiseMode;
-
-    if (hasNoiseAnalysis !== this.isNoiseMode) {
-      this.isNoiseMode = hasNoiseAnalysis;
-      this.setCommandListForCurrentMode();
+    const nextNoiseMode = hasNoiseAnalysis(input);
+    if (nextNoiseMode && !this.isNoiseMode) {
+      console.info(
+        "[EEcircuit-engine] .noise analysis detected; activating noise export mode (setplot noise1 -> write out.raw)."
+      );
     }
-
-    if (hasNoiseAnalysis) {
-      if (isEnteringNoiseMode) {
-        console.info(
-          "[EEcircuit-engine] .noise analysis detected; activating noise export mode (setplot noise1 -> write out.raw)."
-        );
-      }
-      return;
+    if (nextNoiseMode !== this.isNoiseMode) {
+      this.isNoiseMode = nextNoiseMode;
+      this.setCommandListForCurrentMode();
     }
   };
 
