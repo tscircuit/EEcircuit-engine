@@ -35,6 +35,7 @@ async function main() {
         // 2.1 Test duplicate raw output parsing regression
         console.log("\n--- Testing Raw Output Single Parse Regression ---");
         await runCommand("npx", ["tsx", "test/test-raw-output-pressure-points.ts"]);
+        await runCommand("npx", ["tsx", "test/hasNoiseAnalysis.test.ts"]);
 
         // 2.2 Ensure fatal ngspice failures reject runSim instead of hanging/resolving stale output
         console.log("\n--- Testing runSim Error Rejection Regression ---");
